@@ -30,7 +30,7 @@ GAMES = [
 
 def load_bird():
     """こうかとん画像を指定サイズに収まるように読み込む"""
-    image = pygame.image.load(FIG_DIR / "3.png").convert_alpha()
+    image = pygame.image.load(FIG_DIR / "koukaton.png").convert_alpha()
     rect = image.get_rect().fit(pygame.Rect((0, 0), BIRD_SIZE))
     return pygame.transform.smoothscale(image, rect.size)
 
@@ -52,12 +52,18 @@ def main():
 
     # ミニゲーム用フィールドの作成
     field = pygame.Surface(FIELD_RECT.size)
+    field_bg = pygame.image.load(FIG_DIR / "field.jpg").convert()
+    field_bg = pygame.transform.scale(field_bg, FIELD_RECT.size)
 
     # 追加機能選択ボタンの作成
     buttons = [
         pygame.Rect(960, 100 + i * 100, 290, 80)
         for i in range(len(GAMES))
     ]
+
+    # ボタン画像の読み込み
+    button_img = pygame.image.load(FIG_DIR / "rock_button.jpg").convert()
+    button_img = pygame.transform.scale(button_img, (290, 80))
 
     # ゲームデータの初期化
     play_kp = 0
@@ -99,7 +105,7 @@ def main():
         screen.blit(text, text.get_rect(center=(WIDTH // 6, 140)))
 
         # ミニゲーム用フィールドの描画
-        field.fill((240, 240, 240))
+        field.blit(field_bg, (0, 0))
 
         # 選択中の追加機能
         if selected_game == 0:
@@ -118,16 +124,18 @@ def main():
 
         # 追加機能選択ボタンの描画
         for i, (game, button) in enumerate(zip(GAMES, buttons)):
+
+            # ボタン画像の描画
+            screen.blit(button_img, button)
+
+            # 選択中のボタンに枠線を描画
             if selected_game == i:
-                color = (255, 220, 150)
-            else:
-                color = (220, 210, 190)
+                pygame.draw.rect(screen, (255, 215, 0), button, 3)
 
-            pygame.draw.rect(screen, color, button)
-
-            name = font.render(game["name"], True, TEXT_COLOR)
+            # ボタン内の文字の描画
+            name = font.render(game["name"], True, (255, 255, 255))
             price = font.render(
-                f'必要KP：{game["price"]}', True, TEXT_COLOR
+                f'必要KP：{game["price"]}', True, (255, 255, 255)
             )
 
             screen.blit(name, (button.x + 10, button.y + 10))
